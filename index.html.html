@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Primary Science Year 4 – Unit 2: Energy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fffbeb;
+    }
+    .tab-active {
+      background-color: #d97706;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatBounce 2.2s infinite ease-in-out;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-windmill {
+      transform-origin: center;
+      animation: spinSlow 4s linear infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-sm text-2xl animate-float">⚡</div>
+        <div>
+          <span class="text-xs uppercase tracking-wider font-bold text-amber-100 block">Cambridge Primary Science • Year 4</span>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Unit 2: Energy</h1>
+        </div>
+      </div>
+
+      <!-- Quick Exam Mode Shortcut -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('revision')" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-amber-300 px-4 py-2 rounded-xl text-sm font-extrabold shadow-md transition">
+          <span>⭐</span>
+          <span>Exam Revision Hub</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lesson Navigation Bar -->
+    <nav class="bg-orange-950/40 border-t border-white/15 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 min-w-max">
+        <button onclick="switchTab('2.1')" id="nav-2.1" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100 hover:bg-white/15 transition">2.1 Energy Around Us</button>
+        <button onclick="switchTab('2.2')" id="nav-2.2" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100 hover:bg-white/15 transition">2.2 Energy Transfers</button>
+        <button onclick="switchTab('2.3')" id="nav-2.3" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100 hover:bg-white/15 transition">2.3 Energy Changes</button>
+        <button onclick="switchTab('2.4')" id="nav-2.4" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-amber-100 hover:bg-white/15 transition">2.4 Energy & Living Things</button>
+        <button onclick="switchTab('revision')" id="nav-revision" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-yellow-200 hover:bg-white/15 transition">🎯 Unit 2 Exam Revision</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-content" class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Dynamic Lesson Content Injected Here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-semibold text-slate-300">Cambridge Primary Science Year 4 – Unit 2 Study and Exam Revision</p>
+      <p class="text-xs mt-1 text-slate-400">Made by Julia Ibrahim</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== GOOGLE SHEET WEBHOOK URL ====================
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyh64VwjNzKZaqxWTdqkGKxFeGtgzFqlAUKq1XFvOR-PIjLQKDZTe_4EV5SEfv0BoXgkQ/exec";
+
+    // ==================== STATE MANAGEMENT ====================
+    let currentTab = '2.1';
+
+    // Lesson 2.1 Games State
+    let energyPicAnswers = {};
+    let tf21Answers = {};
+    let scrambleInputs = { ghitl: '', veomtnem: '', ehta: '', nosdu: '' };
+    let scrambleSolved = {};
+    let throwStrength = 'gentle';
+
+    // Lesson 2.2 Games State
+    let chainSelections = {
+      sunWashing: [null, null],
+      grassHorse: [null, null],
+      fireChicken: [null, null],
+      solarHeater: [null, null, null]
+    };
+    let beadGraphPoints = { 40: 12, 50: 0, 60: 0, 70: 0, 80: 0, 90: 0, 100: 0, 30: 0 };
+
+    // Lesson 2.3 Games State
+    let selectedDevice23 = 'bulb';
+    let table23Solved = {};
+    let vikalAnswers = {};
+
+    // Lesson 2.4 Food Chain & Practice Games State
+    let foodChain1 = [null, null, null, null]; // Sun -> Grass -> Zebra -> Lion
+    let foodChain2 = [null, null, null, null]; // Sun -> Algae -> Small Fish -> Penguin
+    let consumerSortAnswers = {};
+    let unscrambleChains = {
+      a: [], // cabbage -> snail -> duck
+      b: [], // leaf -> caterpillar -> bird
+      c: [], // corn -> locust -> lizard -> cat
+      d: []  // melon -> mouse -> snake -> eagle
+    };
+    let practice24Answers = {};
+    let challenge24Answers = {};
+
+    // Revision Hub State
+    let flashcardIndex = 0;
+    let isFlipped = false;
+    let selectedMatchWord = null;
+    let matchedPairs = [];
+
+    // Student Name & Quiz Score Tracker State
+    let studentName = "";
+    let quizAnswersState = {};
+    let submitStatus = { loading: false, message: '', type: '' };
+
+    // ==================== CURRICULUM DATA ====================
+    const vocabulary = [
+      { word: "Energy", def: "Something that makes things move, heat up, light up, or change. Everything around us needs energy to work.", lesson: "2.1" },
+      { word: "Movement energy", def: "The form of energy that moving objects have (also called kinetic energy), such as a rolling ball or spinning windmill.", lesson: "2.1" },
+      { word: "Heat energy", def: "The form of energy that warms things up or makes things melt or cook, such as fire, the Sun, or a stove.", lesson: "2.1" },
+      { word: "Light energy", def: "The form of energy that lets us see things, given off by the Sun, lamps, and fires.", lesson: "2.1" },
+      { word: "Sound energy", def: "The form of energy we can hear when objects vibrate, such as drums, bells, or voices.", lesson: "2.1" },
+      { word: "Electrical energy", def: "Energy carried by electricity through wires or batteries to power TVs, kettles, and lamps.", lesson: "2.1" },
+      { word: "Stored energy", def: "Energy kept inside food, batteries, or fuel until it is used.", lesson: "2.1" },
+      { word: "Energy transfer", def: "When energy moves from one object or place to another object or place (e.g., heat moving from hot water to a spoon).", lesson: "2.2" },
+      { word: "Energy chain", def: "A diagram with arrows (→) showing how energy moves from one thing to another.", lesson: "2.2" },
+      { word: "Temperature", def: "A measure of how hot or cold something is, measured in degrees Celsius (°C).", lesson: "2.2" },
+      { word: "Pattern", def: "A regular trend in results (for example: as water gets hotter, the bead falls off faster).", lesson: "2.2" },
+      { word: "Predict", def: "To use a pattern in your results to say what will happen in a new test (e.g., predicting time at 30 °C).", lesson: "2.2" },
+      { word: "Energy change", def: "When energy changes from one form into another form (e.g., electrical energy changing into light and heat in a lamp).", lesson: "2.3" },
+      { word: "Solar panel", def: "A device that absorbs light/heat energy from the Sun to heat water or make electricity.", lesson: "2.2" },
+      { word: "Food chain", def: "A diagram showing how energy passes from the Sun to plants and then to animals that eat them.", lesson: "2.4" },
+      { word: "Producer", def: "A green plant that makes its own food using light energy from the Sun.", lesson: "2.4" },
+      { word: "Consumer", def: "An animal that gets its energy by eating plants or other animals.", lesson: "2.4" },
+      { word: "Herbivore", def: "An animal that gets energy by eating only plants (e.g., horse, rabbit, zebra).", lesson: "2.4" },
+      { word: "Carnivore", def: "An animal that gets energy by eating other animals (e.g., lion, crocodile, eagle).", lesson: "2.4" },
+      { word: "Omnivore", def: "An animal that gets energy by eating both plants and animals (e.g., humans, bears, rats).", lesson: "2.4" }
+    ];
+
+    const matchingData = [
+      { word: "Energy", meaning: "makes things move, heat up, light up, or change" },
+      { word: "Movement energy", meaning: "energy found in anything that is moving" },
+      { word: "Heat energy", meaning: "energy that warms objects or melts ice" },
+      { word: "Light energy", meaning: "energy from the Sun or a lamp that helps us see" },
+      { word: "Sound energy", meaning: "energy we hear when a drum or bell vibrates" },
+      { word: "Energy transfer", meaning: "when energy moves from one object to another" },
+      { word: "Energy chain", meaning: "arrows showing the path of energy moving between objects" },
+      { word: "Energy change", meaning: "when one form of energy turns into a different form" },
+      { word: "Producer", meaning: "a plant that uses sunlight energy to make food" },
+      { word: "Consumer", meaning: "an animal that eats plants or animals for energy" }
+    ];
+
+    const quizzes = {
+      '2.1': [
+        { q: "Which form of energy does a child sliding down a slide have?", options: ["Light energy", "Movement (kinetic) energy", "Sound energy", "Electrical energy"], answer: 1, exp: "Because the child is moving down the slide, they have movement (kinetic) energy." },
+        { q: "Is this statement True or False: 'Things that do not move do not have energy.'", options: ["True", "False – stationary objects can still have stored, heat, or light energy"], answer: 1, exp: "False! For example, food, a battery, or a hot cup of tea is not moving, yet it still contains energy." },
+        { q: "Why did Sofia's ball fall to the ground before reaching Zara?", options: ["The ball was too shiny", "The ball did not have enough movement energy to travel that far", "Zara forgot to catch it", "Air has light energy"], answer: 1, exp: "Sofia did not give the ball enough movement energy, so it ran out of energy before reaching Zara." },
+        { q: "How can Sofia make the ball reach Zara?", options: ["Throw it harder to give it more movement energy", "Paint the ball blue", "Throw it softer", "Wait until night time"], answer: 0, exp: "Throwing the ball harder transfers more movement energy to the ball so it travels further." }
+      ],
+      '2.2': [
+        { q: "Which energy chain correctly shows how a horse gets energy from grass?", options: ["Horse → Grass", "Grass → Horse", "Sun → Horse → Grass", "Water → Grass"], answer: 1, exp: "Energy moves from the grass into the horse when the horse eats it: Grass → Horse." },
+        { q: "Why does a block of ice melt when you hold it in your hand?", options: ["Cold moves from the ice into your hand", "Heat energy transfers from your warm hand to the ice", "Light energy melts the ice", "Sound energy breaks the ice"], answer: 1, exp: "Heat energy always transfers from a warmer object (your hand) to a cooler object (the ice)." },
+        { q: "In Class 4's spoon & bead experiment, at which water temperature did the bead fall off QUICKEST?", options: ["40 °C (2 minutes)", "40 °C (12 minutes)", "100 °C (2 minutes)", "70 °C (6 minutes)"], answer: 2, exp: "At 100 °C, more heat energy transferred quickly through the spoon, melting the petroleum jelly in just 2 minutes!" },
+        { q: "Following the pattern (40°C = 12 min, 50°C = 10 min, 60°C = 8 min), predict the time at 30 °C:", options: ["2 minutes", "10 minutes", "14 minutes", "6 minutes"], answer: 2, exp: "Each 10 °C drop adds 2 minutes, so at 30 °C the bead takes 12 + 2 = 14 minutes." }
+      ],
+      '2.3': [
+        { q: "When you switch on an electric light bulb, electrical energy changes into which two forms?", options: ["Sound and movement", "Light and heat energy", "Food and sound", "Movement and light"], answer: 1, exp: "A light bulb produces light energy so we can see, and also becomes warm (heat energy)." },
+        { q: "When Vikal rubs his hands together in a cold classroom, movement energy changes into:", options: ["Light energy", "Heat energy (warming his hands)", "Electrical energy", "Water energy"], answer: 1, exp: "Rubbing hands together changes movement energy into heat energy." },
+        { q: "Where does Vikal get the energy to play football at break time?", options: ["From the banana he ate (stored food energy)", "From the whiteboard", "From the school bell", "From his workbook"], answer: 0, exp: "Food like a banana stores energy that our body uses to move and play!" },
+        { q: "In a sunflower growing in the Sun, light energy from the Sun changes into:", options: ["Electrical energy", "Food (stored chemical) energy in the plant", "Sound energy", "Movement energy"], answer: 1, exp: "Plants absorb sunlight energy and change it into stored food energy to grow." }
+      ],
+      '2.4': [
+        { q: "Which food chain is in the CORRECT order?", options: ["snail → cabbage → duck", "cabbage → snail → duck", "duck → snail → cabbage", "cabbage → duck → snail"], answer: 1, exp: "Cabbage is the producer, eaten by the snail, which is eaten by the duck: cabbage → snail → duck." },
+        { q: "What do the arrows (→) in a food chain show?", options: ["Which animal is bigger", "The direction in which energy in the food is passed along the food chain", "Where the animals sleep", "How fast the animals run"], answer: 1, exp: "Arrows show the direction energy moves from one living thing to the next." },
+        { q: "In the picture of rabbit, plant, eagle, and rat: which animal could be an OMNIVORE?", options: ["Plant", "Rat (eats both plants/seeds and small animals/insects)", "Eagle", "Rabbit"], answer: 1, exp: "Rats (like bears and humans) eat both plant and animal foods, so they are omnivores." },
+        { q: "In the food chain 'grass → deer → tiger', why is grass at the start?", options: ["Because grass is a producer that makes food using energy from the Sun", "Because tigers eat grass", "Because deer are producers", "Because grass runs fast"], answer: 0, exp: "Food chains start with producers (green plants) that capture energy from the Sun." }
+      ],
+      'revision': [
+        { q: "Which two forms of energy are shown when a boy plays a drum?", options: ["Light and heat", "Sound and movement energy", "Electrical and light", "Heat and food"], answer: 1, exp: "His hands move (movement energy) and the drum makes noise (sound energy)." },
+        { q: "Which form of energy is given off by a campfire?", options: ["Heat and light energy", "Electrical energy", "Only movement energy", "Battery energy"], answer: 0, exp: "A fire gives off both heat energy (warmth) and light energy (flames)." },
+        { q: "Is this statement True or False: 'A television set gives off movement energy.'", options: ["True", "False – a TV gives off light, sound, and heat energy"], answer: 1, exp: "False! A TV produces light (pictures), sound, and a little heat—not movement energy." },
+        { q: "Is this statement True or False: 'There is energy in running water.'", options: ["True – moving water has movement energy", "False"], answer: 0, exp: "True! Running water is moving, so it has movement energy." },
+        { q: "Unscramble this word for a form of energy: 'veomtnem'", options: ["Environment", "Movement", "Moment", "Magnet"], answer: 1, exp: "'veomtnem' unscrambles to MOVEMENT energy." },
+        { q: "Unscramble this word for a form of energy: 'nosdu'", options: ["Sounds", "Sound", "Round", "Downs"], answer: 1, exp: "'nosdu' unscrambles to SOUND energy." },
+        { q: "Complete the energy chain for roasting a chicken over a campfire:", options: ["Chicken → Fire", "Fire → Chicken", "Sun → Chicken", "Smoke → Fire"], answer: 1, exp: "Heat energy transfers from the hot fire to the chicken: Fire → Chicken." },
+        { q: "Complete the energy chain for a solar water heater:", options: ["Water → Solar panels → Sun", "Sun → Solar panels → Water", "Solar panels → Sun → Water", "Cold water → Sun"], answer: 1, exp: "Energy from the Sun transfers to the solar panels, which heat the water." },
+        { q: "How does a spinning top toy start moving?", options: ["Light energy shines on it", "Movement energy transfers from your hand to the spinning top", "Sound energy spins it", "Heat energy pushes it"], answer: 1, exp: "Your hand transfers movement energy to the spinning top when you twist it." },
+        { q: "Why did the bead fall off the spoon in hot water?", options: ["The spoon melted", "Heat energy transferred from the hot water to the spoon and melted the jelly", "The bead was too heavy", "Cold water pushed it off"], answer: 1, exp: "Heat energy moved from the hot water through the spoon into the petroleum jelly, melting it." },
+        { q: "In the spoon experiment, which temperature caused the bead to take the LONGEST time (12 mins)?", options: ["100 °C", "80 °C", "40 °C", "60 °C"], answer: 2, exp: "40 °C was the coolest water, so heat transferred slowest and took 12 minutes." },
+        { q: "What pattern was found in the hot water & bead investigation?", options: ["The higher the temperature, the faster the bead falls off", "The higher the temperature, the slower the bead falls off", "Temperature makes no difference", "The bead never falls off"], answer: 0, exp: "Higher water temperature transfers heat faster, so the time taken gets shorter." },
+        { q: "What energy changes happen in a teacher's computer when showing a video?", options: ["Electrical energy → Light, sound, and heat energy", "Movement energy → Food energy", "Sound energy → Electrical energy", "Heat energy → Water"], answer: 0, exp: "A computer uses electrical energy and changes it into light (screen), sound (speakers), and heat." },
+        { q: "Which energy chain shows how Vikal is able to kick a football after eating a banana?", options: ["Football → Banana → Vikal", "Banana (food energy) → Vikal (movement energy) → Football", "Bell → Vikal → Banana", "Sun → Football"], answer: 1, exp: "Energy from the banana transfers to Vikal's muscles so he can kick the ball!" },
+        { q: "When an electric drill drills into a wall, movement energy changes into:", options: ["Sound and heat energy", "Light and food energy", "Cold energy", "Water energy"], answer: 0, exp: "Drilling a wall produces loud sound energy and warms up the drill bit (heat energy)." },
+        { q: "Put these living things in the right food chain order: 'lizard, corn, cat, locust'", options: ["cat → lizard → locust → corn", "corn → locust → lizard → cat", "locust → corn → cat → lizard", "corn → cat → locust → lizard"], answer: 1, exp: "Corn (producer) → locust (herbivore) → lizard → cat." },
+        { q: "Put these living things in the right food chain order: 'melon, eagle, snake, mouse'", options: ["eagle → snake → mouse → melon", "melon → mouse → snake → eagle", "mouse → melon → eagle → snake", "melon → eagle → snake → mouse"], answer: 1, exp: "Melon (producer) → mouse → snake → eagle." },
+        { q: "In the food chain 'tree → giraffe → cheetah', will the organisms always be in the same order?", options: ["No, trees can eat giraffes", "Yes, because the herbivore (giraffe) always eats the producer (tree), and the carnivore (cheetah) eats the herbivore", "No, cheetahs are producers", "Yes, because cheetahs eat trees"], answer: 1, exp: "Yes! Energy always passes from producer → herbivore → carnivore." },
+        { q: "Bears eat fruit, vegetables, fish, and meat. What type of consumer is a bear?", options: ["Producer", "Herbivore", "Omnivore", "Plant"], answer: 2, exp: "An omnivore eats both plants (fruit/vegetables) and animals (fish/meat)." },
+        { q: "Which food chain correctly adds a bear to 'weeds → fish'?", options: ["Bear → Fish → Weeds", "Weeds → Fish → Bear", "Fish → Weeds → Bear", "Weeds → Bear → Sun"], answer: 1, exp: "Weeds (producer) → Fish → Bear!" }
+      ]
+    };
+
+    // ==================== RENDER FUNCTIONS ====================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-amber-100');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-active');
+        activeBtn.classList.remove('text-amber-100');
+      }
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (currentTab === '2.1') container.innerHTML = renderLesson2_1();
+      else if (currentTab === '2.2') container.innerHTML = renderLesson2_2();
+      else if (currentTab === '2.3') container.innerHTML = renderLesson2_3();
+      else if (currentTab === '2.4') container.innerHTML = renderLesson2_4();
+      else if (currentTab === 'revision') container.innerHTML = renderRevisionHub();
+    }
+
+    // ==================== LESSON 2.1: ENERGY AROUND US ====================
+    function renderLesson2_1() {
+      const picCards = [
+        { id: 'a', title: 'Spinning Pinwheel', emoji: '🎡', spin: true, correct: 'Movement energy', options: ['Movement energy', 'Light energy', 'Sound energy'], hint: 'Wind pushes the blades so they spin!' },
+        { id: 'b', title: 'Child on a Slide', emoji: '🛝', spin: false, correct: 'Movement energy', options: ['Heat energy', 'Movement energy', 'Electrical energy'], hint: 'The child is sliding fast from top to bottom.' },
+        { id: 'c', title: 'Campfire', emoji: '🔥', spin: false, correct: 'Heat & Light energy', options: ['Sound energy', 'Heat & Light energy', 'Movement energy'], hint: 'Fire keeps us warm and lights up the dark.' },
+        { id: 'd', title: 'Playing a Drum', emoji: '🥁', spin: false, correct: 'Sound & Movement energy', options: ['Light energy', 'Sound & Movement energy', 'Heat energy'], hint: 'Hands move to hit the drum and make music!' }
+      ];
+
+      const tfStatements = [
+        { id: 'a', text: 'Things that do not move do not have energy.', correct: false, exp: 'False! Food, batteries, and hot water are not moving, yet they have energy.' },
+        { id: 'b', text: 'Our bodies contain energy.', correct: true, exp: 'True! We get energy from the food we eat.' },
+        { id: 'c', text: 'There is light energy in wind.', correct: false, exp: 'False! Wind is moving air, so it has movement energy (not light).' },
+        { id: 'd', text: 'A stove gives off heat energy.', correct: true, exp: 'True! A stove heats up pots and cooks food.' },
+        { id: 'e', text: 'A television set gives off movement energy.', correct: false, exp: 'False! A TV gives off light, sound, and heat energy.' },
+        { id: 'f', text: 'There is energy in running water.', correct: true, exp: 'True! Running water has movement energy.' }
+      ];
+
+      const scrambles = [
+        { key: 'ghitl', answer: 'light', example: 'The Sun, a lamp, a candle' },
+        { key: 'veomtnem', answer: 'movement', example: 'A moving car, running water, wind' },
+        { key: 'ehta', answer: 'heat', example: 'Fire, a stove, the Sun' },
+        { key: 'nosdu', answer: 'sound', example: 'Musical instruments, drums, TV' }
+      ];
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-amber-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 2 • Lesson 2.1</span>
+              <span class="text-xs font-semibold text-slate-400">Interactive Energy Lab & Games</span>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">2.1 Energy Around Us</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              <strong>Energy</strong> is all around us! Everything needs energy to move, light up, warm up, make sound, or change. Without energy, nothing would ever happen.
+            </p>
+
+            <div class="mt-6 bg-amber-50/80 rounded-2xl p-5 border border-amber-200">
+              <h3 class="text-sm font-extrabold text-amber-950 uppercase tracking-wide mb-3 flex items-center gap-2">
+                <span>🎯</span> Learning Objectives (Exam Checklist)
+              </h3>
+              <ul class="space-y-2 text-sm text-slate-700">
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I can identify different forms of energy: <strong>movement, heat, light, sound, and electrical</strong>.</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I know that energy makes things move and change (e.g., drying clothes, cooking an egg).</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I can explain why throwing a ball harder gives it more movement energy to travel further.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- GAME 1: Spot the Form of Energy -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-orange-600">🎮 Game 1 • Picture Detective</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Identify the Form of Energy in Each Picture</h3>
+              </div>
+              <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+                Solved: ${Object.keys(energyPicAnswers).filter(k => energyPicAnswers[k] === picCards.find(p => p.id === k).correct).length} / 4
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${picCards.map(card => {
+                const chosen = energyPicAnswers[card.id];
+                const isCorrect = chosen === card.correct;
+                return `
+                  <div class="bg-slate-50 border-2 ${chosen ? (isCorrect ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200'} rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="text-center mb-3">
+                      <div class="text-5xl my-2 inline-block ${card.spin ? 'spin-windmill' : ''}">${card.emoji}</div>
+                      <h4 class="font-extrabold text-slate-900 text-sm">${card.id.toUpperCase()}. ${card.title}</h4>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${card.options.map(opt => `
+                        <button onclick="pickEnergyPic('${card.id}', '${opt}')" class="w-full py-2 px-2.5 rounded-xl text-xs font-bold border transition ${
+                          chosen === opt
+                            ? (opt === card.correct ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                            : 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200'
+                        }">${opt}</button>
+                      `).join('')}
+                    </div>
+                    ${chosen ? `
+                      <p class="text-[11px] font-bold mt-2.5 text-center ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${isCorrect ? '✅ ' + card.hint : '❌ Try again! ' + card.hint}
+                      </p>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- GAME 2 & 3: Word Scramble Challenge + True/False Speed Check -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-indigo-600">🎮 Game 2 • Word Scramble</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1">Unscramble the Forms of Energy!</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Type the unscrambled energy word and click <strong>Check</strong> to reveal real-life examples.</p>
+
+              <div class="space-y-3">
+                ${scrambles.map(item => {
+                  const solved = scrambleSolved[item.key];
+                  return `
+                    <div class="bg-slate-50 border ${solved ? 'border-emerald-400 bg-emerald-50/50' : 'border-slate-200'} rounded-2xl p-3.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Mixed-up word</span>
+                          <span class="text-base font-extrabold tracking-widest text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-lg">${item.key}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value="${scrambleInputs[item.key] || ''}"
+                            oninput="updateScrambleInput('${item.key}', this.value)"
+                            placeholder="Type energy word..."
+                            class="w-36 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:border-indigo-500"
+                          />
+                          <button onclick="checkScramble('${item.key}', '${item.answer}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Check</button>
+                        </div>
+                      </div>
+                      ${solved ? `
+                        <p class="text-xs text-emerald-800 font-bold mt-2">✅ Correct! <strong>${item.answer.toUpperCase()} energy</strong> — Examples: <em>${item.example}</em></p>
+                      ` : (scrambleSolved[item.key] === false ? `<p class="text-xs text-rose-600 font-bold mt-2">❌ Not quite! Hint: starts with "${item.answer[0].toUpperCase()}".</p>` : '')}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-rose-600">🎮 Game 3 • True or False</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1">Energy Facts: True or False?</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Tap <strong>True</strong> or <strong>False</strong> for each statement!</p>
+
+              <div class="space-y-2.5">
+                ${tfStatements.map(st => {
+                  const ans = tf21Answers[st.id];
+                  const hasAns = ans !== undefined;
+                  const right = ans === st.correct;
+                  return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-800">${st.id}. ${st.text}</p>
+                        <div class="flex gap-1.5 shrink-0">
+                          <button onclick="answerTf21('${st.id}', true)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${ans === true ? (st.correct === true ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600') : 'bg-white hover:bg-slate-100 border-slate-300'}">True</button>
+                          <button onclick="answerTf21('${st.id}', false)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${ans === false ? (st.correct === false ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600') : 'bg-white hover:bg-slate-100 border-slate-300'}">False</button>
+                        </div>
+                      </div>
+                      ${hasAns ? `<p class="text-[11px] font-semibold mt-1.5 ${right ? 'text-emerald-700' : 'text-rose-700'}">${right ? '✅ ' : '❌ '}${st.exp}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME 4: Sofia & Zara Ball Throw Simulation -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-emerald-600">🎮 Game 4 • Think Like a Scientist Simulation</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Sofia Threw a Ball to Zara</h3>
+                <p class="text-xs text-slate-500 mt-1">Test what happens when Sofia throws the ball gently vs. harder!</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="setThrowStrength('gentle')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${throwStrength === 'gentle' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  🟡 Gentle Throw (Less Energy)
+                </button>
+                <button onclick="setThrowStrength('hard')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${throwStrength === 'hard' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  🚀 Harder Throw (More Energy)
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl p-5 text-white">
+              <svg viewBox="0 0 420 130" class="w-full max-w-2xl mx-auto">
+                <line x1="20" y1="105" x2="400" y2="105" stroke="#475569" stroke-width="3" />
+                <text x="35" y="95" font-size="26">👧🏽</text>
+                <text x="32" y="122" fill="#94a3b8" font-size="11" font-weight="bold">Sofia</text>
+
+                <text x="355" y="95" font-size="26">👧🏻</text>
+                <text x="355" y="122" fill="#94a3b8" font-size="11" font-weight="bold">Zara</text>
+
+                ${throwStrength === 'gentle' ? `
+                  <path d="M 65 78 Q 140 30 215 98" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,4" />
+                  <circle cx="215" cy="96" r="8" fill="#facc15" />
+                  <text x="150" y="25" fill="#fcd34d" font-size="11" font-weight="bold">Ball falls short! Not enough movement energy.</text>
+                ` : `
+                  <path d="M 65 78 Q 210 10 350 78" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5,4" />
+                  <circle cx="350" cy="78" r="8" fill="#34d399" />
+                  <text x="135" y="22" fill="#6ee7b7" font-size="11" font-weight="bold">🎯 Reaches Zara! More force = More movement energy!</text>
+                `}
+              </svg>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs">
+                <div class="bg-slate-800 p-3 rounded-xl border border-slate-700"><strong class="text-sky-300">a. Why did the ball move?</strong><br>Sofia gave the ball movement energy when she threw it.</div>
+                <div class="bg-slate-800 p-3 rounded-xl border border-slate-700"><strong class="text-amber-300">b. Why did it fall short?</strong><br>The ball did not have enough energy to travel all the way to Zara.</div>
+                <div class="bg-slate-800 p-3 rounded-xl border border-slate-700"><strong class="text-emerald-300">c. How can it reach Zara?</strong><br>Sofia must throw it harder to give the ball more movement energy.</div>
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('2.1', quizzes['2.1'])}
+        </div>
+      `;
+    }
+
+    function pickEnergyPic(id, opt) {
+      energyPicAnswers[id] = opt;
+      renderCurrentTab();
+    }
+
+    function answerTf21(id, val) {
+      tf21Answers[id] = val;
+      renderCurrentTab();
+    }
+
+    function updateScrambleInput(key, val) {
+      scrambleInputs[key] = val;
+    }
+
+    function checkScramble(key, expected) {
+      const typed = (scrambleInputs[key] || '').trim().toLowerCase();
+      scrambleSolved[key] = (typed === expected);
+      renderCurrentTab();
+    }
+
+    function setThrowStrength(val) {
+      throwStrength = val;
+      renderCurrentTab();
+    }
+
+    // ==================== LESSON 2.2: ENERGY TRANSFERS ====================
+    function renderLesson2_2() {
+      const chainsConfig = [
+        {
+          id: 'sunWashing',
+          title: 'a. Drying wet clothes in the Sun',
+          emoji: '☀️ ➔ 👕',
+          slots: ['Source of Energy', 'Receiver'],
+          correct: ['The Sun', 'Washing'],
+          choices: ['The Sun', 'Washing', 'Moon', 'Ice']
+        },
+        {
+          id: 'grassHorse',
+          title: 'b. A horse eating grass',
+          emoji: '🌿 ➔ 🐴',
+          slots: ['Energy From', 'Energy To'],
+          correct: ['Grass', 'Horse'],
+          choices: ['Horse', 'Grass', 'Cloud', 'Rock']
+        },
+        {
+          id: 'fireChicken',
+          title: 'c. Roasting a chicken over a campfire',
+          emoji: '🔥 ➔ 🍗',
+          slots: ['Heat Source', 'Food Heated'],
+          correct: ['Fire', 'Chicken'],
+          choices: ['Chicken', 'Fire', 'Snow', 'Wind']
+        },
+        {
+          id: 'solarHeater',
+          title: 'd. Solar water heater on a roof',
+          emoji: '☀️ ➔ 📟 ➔ 🚿',
+          slots: ['Step 1', 'Step 2', 'Step 3'],
+          correct: ['Sun', 'Solar panels', 'Water'],
+          choices: ['Water', 'Sun', 'Solar panels', 'Ice']
+        }
+      ];
+
+      const tableRows22 = [
+        { temp: 40, target: 12 },
+        { temp: 50, target: 10 },
+        { temp: 60, target: 8 },
+        { temp: 70, target: 6 },
+        { temp: 80, target: 5 },
+        { temp: 90, target: 3 },
+        { temp: 100, target: 2 },
+        { temp: 30, target: 14, isPrediction: true }
+      ];
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-amber-100">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 2 • Lesson 2.2</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">2.2 Energy Transfers</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Energy does not stay in one place—it can move from one object to another! We call this an <strong>energy transfer</strong>, and we draw an <strong>energy chain</strong> with arrows (<strong>→</strong>) to show where the energy goes.
+            </p>
+          </div>
+
+          <!-- GAME 1: Energy Chain Builder -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">🎮 Game 1 • Energy Chain Builder</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Build the Correct Energy Chains!</h3>
+                <p class="text-xs text-slate-500 mt-1">Click the words in the right order to show the direction energy transfers (<strong>From → To</strong>).</p>
+              </div>
+              <button onclick="resetAllChains()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Reset Chains</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${chainsConfig.map(ch => {
+                const current = chainSelections[ch.id];
+                const isSolved = current.every((val, idx) => val === ch.correct[idx]);
+                return `
+                  <div class="bg-slate-50 border-2 ${isSolved ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                      <h4 class="font-extrabold text-slate-900 text-sm">${ch.title}</h4>
+                      <span class="text-lg">${ch.emoji}</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 my-3 bg-white p-3 rounded-xl border border-slate-200">
+                      ${ch.slots.map((slotLabel, idx) => `
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-3 py-1.5 rounded-lg text-xs font-extrabold ${current[idx] ? (current[idx] === ch.correct[idx] ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-400 border border-dashed border-slate-300'}">
+                            ${current[idx] || slotLabel}
+                          </span>
+                          ${idx < ch.slots.length - 1 ? '<span class="font-extrabold text-amber-600">➔</span>' : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                      ${ch.choices.map(word => `
+                        <button onclick="fillChainSlot('${ch.id}', '${word}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">
+                          + ${word}
+                        </button>
+                      `).join('')}
+                      <button onclick="clearChain('${ch.id}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Clear</button>
+                    </div>
+
+                    ${isSolved ? `<p class="text-xs font-extrabold text-emerald-700 mt-2">✅ Perfect! Energy transfers: ${ch.correct.join(' ➔ ')}</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- GAME 2: Interactive Dot-to-Dot Investigation Graph -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-rose-600">🎮 Game 2 • Class 4 Investigation & Graph Builder</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Hot Water & Petroleum Jelly Bead Experiment</h3>
+                <p class="text-xs text-slate-500 mt-1">Click <strong>+ / -</strong> under each temperature to plot the results from the table—including your prediction for <strong>30 °C</strong>!</p>
+              </div>
+              <button onclick="autoFillBeadGraph()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl shadow">✨ Auto-Plot All Points</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Investigation Results Table</h4>
+                <table class="w-full text-xs text-center border-collapse">
+                  <thead>
+                    <tr class="bg-amber-100 text-amber-950">
+                      <th class="p-2 rounded-tl-lg">Water Temp (°C)</th>
+                      <th class="p-2 rounded-tr-lg">Time to Fall (mins)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    ${tableRows22.map(r => `
+                      <tr class="${r.isPrediction ? 'bg-indigo-50 font-extrabold text-indigo-900' : ''}">
+                        <td class="p-2 font-bold">${r.temp} °C ${r.isPrediction ? '(Predict!)' : ''}</td>
+                        <td class="p-2 font-extrabold">${r.isPrediction ? (beadGraphPoints[30] === 14 ? '14 mins ✅' : '? mins') : r.target + ' mins'}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="lg:col-span-8">
+                <div class="grid grid-cols-8 gap-1.5 items-end h-52 bg-slate-900 rounded-2xl p-4 text-white">
+                  ${[30, 40, 50, 60, 70, 80, 90, 100].map(temp => {
+                    const val = beadGraphPoints[temp] || 0;
+                    const target = { 30: 14, 40: 12, 50: 10, 60: 8, 70: 6, 80: 5, 90: 3, 100: 2 }[temp];
+                    const matched = val === target;
+                    return `
+                      <div class="flex flex-col items-center h-full justify-end">
+                        <span class="text-[10px] font-extrabold mb-1 ${matched ? 'text-emerald-400' : 'text-amber-300'}">${val}m</span>
+                        <div class="w-full max-w-[26px] rounded-t-md transition-all ${matched ? 'bg-emerald-400' : 'bg-amber-400'}" style="height: ${(val / 16) * 100}%"></div>
+                        <span class="text-[10px] font-bold mt-1.5 ${temp === 30 ? 'text-indigo-300' : 'text-slate-300'}">${temp}°</span>
+                        <div class="flex gap-0.5 mt-1">
+                          <button onclick="adjustBeadPoint(${temp}, -1)" class="w-5 h-5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">-</button>
+                          <button onclick="adjustBeadPoint(${temp}, 1)" class="w-5 h-5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-bold">+</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 text-xs">
+                  <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl"><strong>a. Why did the bead fall off?</strong><br>Heat energy transferred from the hot water → spoon → jelly, melting the jelly.</div>
+                  <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl"><strong>d & e. Pattern & Reason:</strong><br>As temperature increases, time decreases because more heat transfers faster!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('2.2', quizzes['2.2'])}
+        </div>
+      `;
+    }
+
+    function fillChainSlot(chainId, word) {
+      const arr = chainSelections[chainId];
+      const emptyIdx = arr.indexOf(null);
+      if (emptyIdx !== -1) arr[emptyIdx] = word;
+      else arr[arr.length - 1] = word;
+      renderCurrentTab();
+    }
+
+    function clearChain(chainId) {
+      chainSelections[chainId] = chainSelections[chainId].map(() => null);
+      renderCurrentTab();
+    }
+
+    function resetAllChains() {
+      chainSelections = {
+        sunWashing: [null, null],
+        grassHorse: [null, null],
+        fireChicken: [null, null],
+        solarHeater: [null, null, null]
+      };
+      renderCurrentTab();
+    }
+
+    function adjustBeadPoint(temp, delta) {
+      const next = Math.max(0, Math.min(16, (beadGraphPoints[temp] || 0) + delta));
+      beadGraphPoints[temp] = next;
+      renderCurrentTab();
+    }
+
+    function autoFillBeadGraph() {
+      beadGraphPoints = { 30: 14, 40: 12, 50: 10, 60: 8, 70: 6, 80: 5, 90: 3, 100: 2 };
+      renderCurrentTab();
+    }
+
+    // ==================== LESSON 2.3: ENERGY CHANGES ====================
+    function renderLesson2_3() {
+      const devices = {
+        bulb: {
+          name: 'Electric Light Bulb',
+          emoji: '💡',
+          input: 'Electrical energy',
+          outputs: ['Light energy', 'Heat energy'],
+          desc: 'When switched on, electrical energy changes into light energy (to illuminate the room) and heat energy (the bulb gets warm).'
+        },
+        kettle: {
+          name: 'Electric Kettle',
+          emoji: '🫖',
+          input: 'Electrical energy',
+          outputs: ['Heat energy', 'Sound energy'],
+          desc: 'An electric kettle changes electrical energy mainly into heat energy to boil water, plus some sound energy when bubbling.'
+        },
+        hands: {
+          name: 'Rubbing Hands Together',
+          emoji: '🙌',
+          input: 'Movement energy',
+          outputs: ['Heat energy', 'Sound energy'],
+          desc: 'Moving your hands quickly against each other changes movement energy into heat energy (warming your palms) and soft sound energy.'
+        },
+        door: {
+          name: 'Knocking on a Door',
+          emoji: '🚪',
+          input: 'Movement energy',
+          outputs: ['Sound energy'],
+          desc: 'Your moving hand hits the door, changing movement energy into sound energy.'
+        }
+      };
+
+      const table23Items = [
+        { id: 'A', pic: '🍲 Pot on hot stove', transferred: 'Heat energy', goesTo: 'The pot & food', change: 'No (stays heat energy)', options: ['No (stays heat energy)', 'Yes, to light energy'] },
+        { id: 'B', pic: '🪛 Electric drill on wall', transferred: 'Movement energy', goesTo: 'The wall', change: 'Yes, to sound & heat energy', options: ['No change', 'Yes, to sound & heat energy'] },
+        { id: 'C', pic: '🌀 Electric fan', transferred: 'Electrical energy', goesTo: 'The fan blades / air', change: 'Yes, to movement energy', options: ['Yes, to movement energy', 'Yes, to food energy'] },
+        { id: 'D', pic: '🤸 Boy on trampoline', transferred: 'Movement energy', goesTo: 'The trampoline', change: 'Yes, to stored elastic & sound', options: ['Yes, to stored elastic & sound', 'Yes, to electrical energy'] },
+        { id: 'E', pic: '🌻 Sunflower in the Sun', transferred: 'Light energy', goesTo: 'The flower', change: 'Yes, to food (chemical) energy', options: ['Yes, to food (chemical) energy', 'Yes, to sound energy'] }
+      ];
+
+      const vikalQuestions = [
+        {
+          id: 'a',
+          q: 'a. Why does Vikal rub his hands together?',
+          correct: 'To warm his cold hands up',
+          options: ['To warm his cold hands up', 'To turn on the whiteboard', 'To hear the school bell'],
+          exp: 'His classroom is cold in winter, so rubbing his hands warms them up!'
+        },
+        {
+          id: 'b',
+          q: 'b. Energy chain when Vikal rubs his hands together:',
+          correct: 'Movement energy ➔ Heat energy',
+          options: ['Movement energy ➔ Heat energy', 'Light energy ➔ Sound energy', 'Electrical energy ➔ Food'],
+          exp: 'Rubbing hands changes movement energy into heat energy.'
+        },
+        {
+          id: 'c',
+          q: 'c. Describe the energy change that makes the classroom light work:',
+          correct: 'Electrical energy ➔ Light & Heat energy',
+          options: ['Electrical energy ➔ Light & Heat energy', 'Sound energy ➔ Movement energy', 'Heat energy ➔ Water'],
+          exp: 'The ceiling light uses electrical energy and produces light (and a little heat).'
+        },
+        {
+          id: 'd',
+          q: 'd. Energy chain in the teacher’s computer showing a video:',
+          correct: 'Electrical energy ➔ Light, Sound & Heat energy',
+          options: ['Electrical energy ➔ Light, Sound & Heat energy', 'Movement energy ➔ Banana', 'Heat energy ➔ Light only'],
+          exp: 'The computer changes electrical energy into light (screen), sound (video audio), and heat.'
+        },
+        {
+          id: 'e',
+          q: 'e. Where does Vikal get energy from to play football at break?',
+          correct: 'From the banana he ate (stored food energy)',
+          options: ['From the banana he ate (stored food energy)', 'From the classroom whiteboard', 'From the school bell'],
+          exp: 'Eating the banana gives Vikal stored food energy to run and play.'
+        },
+        {
+          id: 'f',
+          q: 'f. Energy chain allowing Vikal to kick the football:',
+          correct: 'Food energy (Banana) ➔ Movement energy (Vikal) ➔ Football',
+          options: ['Food energy (Banana) ➔ Movement energy (Vikal) ➔ Football', 'Football ➔ Vikal ➔ Banana', 'Sound energy ➔ Football'],
+          exp: 'Stored food energy in Vikal changes into movement energy in his leg, which transfers to the ball!'
+        },
+        {
+          id: 'g',
+          q: 'g. Name the form of energy that tells Vikal break has ended:',
+          correct: 'Sound energy (from the ringing bell)',
+          options: ['Sound energy (from the ringing bell)', 'Light energy', 'Heat energy'],
+          exp: 'The bell rings and produces sound energy.'
+        },
+        {
+          id: 'h',
+          q: 'h. Why is Vikal able to hear the sound of the bell?',
+          correct: 'Sound energy travels through the air from the bell to his ears',
+          options: ['Sound energy travels through the air from the bell to his ears', 'Light carries the bell to his eyes', 'Heat warms his ears'],
+          exp: 'Sound energy travels in waves through the air to Vikal’s ears!'
+        }
+      ];
+
+      const activeDev = devices[selectedDevice23];
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-amber-100">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 2 • Lesson 2.3</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">2.3 Energy Changes</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Often, when energy is transferred, it also <strong>changes from one form into another form</strong>! Remember: energy is never made or destroyed—it just changes form.
+            </p>
+          </div>
+
+          <!-- GAME 1: Interactive Energy Transformer Machine -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="mb-4">
+              <span class="text-xs font-bold uppercase text-indigo-600">🎮 Game 1 • Energy Transformer Lab</span>
+              <h3 class="text-xl font-extrabold text-slate-900">Tap an Object to See How Energy Changes Form!</h3>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+              ${Object.keys(devices).map(k => `
+                <button onclick="selectDevice23('${k}')" class="p-3 rounded-2xl border-2 text-center transition ${selectedDevice23 === k ? 'bg-amber-500 border-amber-600 text-slate-950 font-extrabold shadow' : 'bg-slate-50 border-slate-200 hover:bg-amber-50 text-slate-700 font-bold'}">
+                  <span class="text-2xl block mb-1">${devices[k].emoji}</span>
+                  <span class="text-xs">${devices[k].name}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-6">
+              <div class="flex flex-col md:flex-row items-center justify-around gap-4 text-center">
+                <div class="bg-sky-500/20 border border-sky-400 px-5 py-4 rounded-2xl">
+                  <span class="text-[10px] uppercase font-bold text-sky-300 block">Energy Going In</span>
+                  <span class="text-base font-extrabold text-white">${activeDev.input}</span>
+                </div>
+
+                <div class="text-3xl animate-pulse">⚡➔</div>
+
+                <div class="bg-slate-800 border border-slate-600 px-6 py-4 rounded-2xl">
+                  <span class="text-4xl block mb-1">${activeDev.emoji}</span>
+                  <span class="text-sm font-extrabold text-amber-300">${activeDev.name}</span>
+                </div>
+
+                <div class="text-3xl animate-pulse">➔✨</div>
+
+                <div class="space-y-2">
+                  ${activeDev.outputs.map(out => `
+                    <div class="bg-emerald-500/20 border border-emerald-400 px-5 py-2.5 rounded-xl">
+                      <span class="text-[10px] uppercase font-bold text-emerald-300 block">Changes Into</span>
+                      <span class="text-sm font-extrabold text-white">${out}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 text-center mt-5 bg-slate-800/80 p-3 rounded-xl">${activeDev.desc}</p>
+            </div>
+          </div>
+
+          <!-- GAME 2: Practice Table Challenge (Pictures A to E) -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <span class="text-xs font-bold uppercase text-emerald-600">🎮 Game 2 • Energy Transfer & Change Table</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">Does the Form of Energy Change? Choose the Right Answer!</h3>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800">
+                    <th class="p-3 rounded-tl-xl">Picture</th>
+                    <th class="p-3">Energy Transferred</th>
+                    <th class="p-3">Where Energy Goes</th>
+                    <th class="p-3 rounded-tr-xl">Does the Form Change? How?</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${table23Items.map(row => {
+                    const picked = table23Solved[row.id];
+                    const ok = picked === row.change;
+                    return `
+                      <tr class="${picked ? (ok ? 'bg-emerald-50/50' : 'bg-rose-50/50') : ''}">
+                        <td class="p-3 font-extrabold text-slate-900">${row.id}. ${row.pic}</td>
+                        <td class="p-3 font-semibold text-sky-800">${row.transferred}</td>
+                        <td class="p-3 font-semibold text-slate-700">${row.goesTo}</td>
+                        <td class="p-3">
+                          <div class="flex flex-wrap gap-1.5">
+                            ${row.options.map(opt => `
+                              <button onclick="pickTable23('${row.id}', '${opt}')" class="px-2.5 py-1 rounded-lg border font-bold transition ${
+                                picked === opt
+                                  ? (opt === row.change ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                                  : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-700'
+                              }">${opt}</button>
+                            `).join('')}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- GAME 3: Vikal's Winter Classroom Challenge (Page 42) -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-indigo-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="bg-indigo-100 text-indigo-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">🎮 Game 3 • Story Challenge</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-2">Vikal’s Winter Classroom Energy Story</h3>
+              </div>
+              <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+                Completed: ${vikalQuestions.filter(vq => vikalAnswers[vq.id] === vq.correct).length} / 8
+              </span>
+            </div>
+
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-2xl text-sm text-indigo-950 italic mb-6 leading-relaxed">
+              "Vikal's classroom is cold and dark in winter. Before Vikal starts writing in his workbook, he rubs his hands together. The teacher switches on the light so the class can see the whiteboard better. The teacher shows the class a video on her computer. At break Vikal eats a banana. He then plays football with his friends until he hears the bell ring at the end of break."
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${vikalQuestions.map(vq => {
+                const chosen = vikalAnswers[vq.id];
+                const ok = chosen === vq.correct;
+                return `
+                  <div class="bg-slate-50 border ${chosen ? (ok ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200'} rounded-2xl p-4">
+                    <p class="text-xs font-extrabold text-slate-900 mb-2">${vq.q}</p>
+                    <div class="space-y-1.5">
+                      ${vq.options.map(opt => `
+                        <button onclick="pickVikalAnswer('${vq.id}', '${opt.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-bold transition ${
+                          chosen === opt
+                            ? (opt === vq.correct ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                            : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-700'
+                        }">${opt}</button>
+                      `).join('')}
+                    </div>
+                    ${chosen ? `<p class="text-[11px] font-bold mt-2 ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ ' : '❌ '}${vq.exp}</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${renderQuizSection('2.3', quizzes['2.3'])}
+        </div>
+      `;
+    }
+
+    function selectDevice23(k) {
+      selectedDevice23 = k;
+      renderCurrentTab();
+    }
+
+    function pickTable23(id, opt) {
+      table23Solved[id] = opt;
+      renderCurrentTab();
+    }
+
+    function pickVikalAnswer(id, opt) {
+      vikalAnswers[id] = opt;
+      renderCurrentTab();
+    }
+
+    // ==================== LESSON 2.4: ENERGY AND LIVING THINGS ====================
+    function renderLesson2_4() {
+      const chain1Target = ['☀️ Sun', '🌿 Grass', '🦓 Zebra', '🦁 Lion'];
+      const chain2Target = ['☀️ Sun', '🌱 Algae', '🐟 Small Fish', '🐧 Penguin'];
+
+      const c1Done = foodChain1.every((v, i) => v === chain1Target[i]);
+      const c2Done = foodChain2.every((v, i) => v === chain2Target[i]);
+
+      const unscrambleList = [
+        {
+          id: 'a',
+          mixed: 'snail ➔ cabbage ➔ duck',
+          items: ['cabbage', 'snail', 'duck'],
+          correct: ['cabbage', 'snail', 'duck']
+        },
+        {
+          id: 'b',
+          mixed: 'bird ➔ caterpillar ➔ leaf',
+          items: ['leaf', 'caterpillar', 'bird'],
+          correct: ['leaf', 'caterpillar', 'bird']
+        },
+        {
+          id: 'c',
+          mixed: 'lizard ➔ corn ➔ cat ➔ locust',
+          items: ['corn', 'locust', 'lizard', 'cat'],
+          correct: ['corn', 'locust', 'lizard', 'cat']
+        },
+        {
+          id: 'd',
+          mixed: 'melon ➔ eagle ➔ snake ➔ mouse',
+          items: ['melon', 'mouse', 'snake', 'eagle'],
+          correct: ['melon', 'mouse', 'snake', 'eagle']
+        }
+      ];
+
+      const animalsSort = [
+        { name: '🌿 Green Plant', role: 'Producer', hint: 'Makes its own food using sunlight!' },
+        { name: '🐇 Rabbit', role: 'Herbivore (Consumer)', hint: 'Eats only plants for energy.' },
+        { name: '🦅 Eagle', role: 'Carnivore (Predator)', hint: 'Hunts and eats animals like rabbits and rats.' },
+        { name: '🐀 Rat / 🐻 Bear', role: 'Omnivore (Consumer)', hint: 'Eats both plants (berries/seeds) and animals.' }
+      ];
+
+      const practice24Items = [
+        { id: 'a', q: 'a. Which living thing in the picture (rabbit, plant, eagle, rat) is a PRODUCER?', correct: 'Plant', options: ['Plant', 'Rabbit', 'Eagle'] },
+        { id: 'b', q: 'b. What do we call consumers that eat ONLY plants?', correct: 'Herbivores', options: ['Carnivores', 'Herbivores', 'Producers'] },
+        { id: 'c', q: 'c. Name two consumers in the picture that eat plants:', correct: 'Rabbits and Rats', options: ['Rabbits and Rats', 'Eagles and Plants', 'Only Eagles'] },
+        { id: 'd', q: 'd. Which animals in the picture are PREDATORS?', correct: 'Eagle (and Rat)', options: ['Eagle (and Rat)', 'Plant and Rabbit', 'Only Plant'] },
+        { id: 'e', q: 'e. Which animals are PREY for the eagle?', correct: 'Rabbit and Rat', options: ['Rabbit and Rat', 'Plant', 'Sun'] },
+        { id: 'f', q: 'f. Which animal could be an OMNIVORE (eats both plants & animals)?', correct: 'Rat (eats seeds/plants & insects)', options: ['Rat (eats seeds/plants & insects)', 'Plant', 'Eagle'] },
+        { id: 'g', q: 'g. Complete food chain for producer & consumers from the picture:', correct: 'Plant ➔ Rabbit ➔ Eagle', options: ['Plant ➔ Rabbit ➔ Eagle', 'Eagle ➔ Rabbit ➔ Plant', 'Rabbit ➔ Plant ➔ Eagle'] },
+        { id: 'h', q: 'h. Food chain for producer, predator, and prey (Tree, Giraffe, Cheetah):', correct: 'Tree ➔ Giraffe ➔ Cheetah', options: ['Tree ➔ Giraffe ➔ Cheetah', 'Cheetah ➔ Giraffe ➔ Tree', 'Giraffe ➔ Tree ➔ Cheetah'] }
+      ];
+
+      const challenge24Items = [
+        { id: 'a', q: 'a. In "grass ➔ deer ➔ tiger", why is the grass plant at the start?', correct: 'Because grass is a producer that makes food', options: ['Because grass is a producer that makes food', 'Because tigers eat grass', 'Because deer make food from the Sun'] },
+        { id: 'b', q: 'b. How does the grass get its food?', correct: 'Using light energy from the Sun', options: ['Using light energy from the Sun', 'By eating insects', 'From the tiger'] },
+        { id: 'c', q: 'c. What do the arrows (➔) in the food chain show?', correct: 'The direction in which energy in the food is passed along', options: ['The direction in which energy in the food is passed along', 'Which animal is faster', 'Who sleeps first'] },
+        { id: 'd', q: 'd. In "tree ➔ giraffe ➔ cheetah", what does the drawing show?', correct: 'The giraffe eats the tree, and the cheetah eats the giraffe for energy', options: ['The giraffe eats the tree, and the cheetah eats the giraffe for energy', 'The tree eats the giraffe', 'The cheetah eats the tree'] },
+        { id: 'e', q: 'e. Will the organisms always stay in the same order? Why?', correct: 'Yes: Producer ➔ Herbivore ➔ Carnivore', options: ['Yes: Producer ➔ Herbivore ➔ Carnivore', 'No, carnivores eat producers first'] },
+        { id: '4b', q: '4b. Bears are omnivores! Which new food chain correctly includes a bear?', correct: 'Weeds ➔ Fish ➔ Bear (or Grass ➔ Deer ➔ Bear)', options: ['Weeds ➔ Fish ➔ Bear (or Grass ➔ Deer ➔ Bear)', 'Bear ➔ Fish ➔ Weeds', 'Fish ➔ Weeds ➔ Bear'] }
+      ];
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-amber-100">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 2 • Lesson 2.4</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">2.4 Energy and Living Things</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              All living things need energy to stay alive, grow, and move! <strong>Plants (Producers)</strong> capture light energy from the Sun to make food. <strong>Animals (Consumers)</strong> get their energy by eating plants or other animals.
+            </p>
+          </div>
+
+          <!-- GAME 1: Fix the Mixed-Up Food Chains (Focus Ex 1, Page 43) -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-rose-600">🎮 Game 1 • Fix the Mixed-Up Food Chains</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Put Each Food Chain in the Right Order!</h3>
+                <p class="text-xs text-slate-500 mt-1">Click the living things in order starting with the <strong>Producer (plant)</strong>!</p>
+              </div>
+              <button onclick="resetUnscrambleChains()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Reset All</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${unscrambleList.map(u => {
+                const chosenArr = unscrambleChains[u.id];
+                const solved = chosenArr.length === u.correct.length && chosenArr.every((v, i) => v === u.correct[i]);
+                return `
+                  <div class="bg-slate-50 border-2 ${solved ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">Wrong: ${u.mixed}</span>
+                      <button onclick="clearUnscrambleChain('${u.id}')" class="text-[11px] text-slate-500 hover:underline font-bold">Clear</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-xl border border-slate-200 min-h-[42px] my-2">
+                      ${u.correct.map((_, idx) => `
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${chosenArr[idx] ? (chosenArr[idx] === u.correct[idx] ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-400 border border-dashed border-slate-300'}">
+                          ${chosenArr[idx] || (idx + 1)}
+                        </span>
+                        ${idx < u.correct.length - 1 ? '<span class="font-bold text-amber-600">➔</span>' : ''}
+                      `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                      ${u.items.slice().sort().map(word => `
+                        <button onclick="addUnscrambleWord('${u.id}', '${word}', ${u.correct.length})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 text-xs font-bold capitalize">
+                          + ${word}
+                        </button>
+                      `).join('')}
+                    </div>
+                    ${solved ? `<p class="text-xs font-extrabold text-emerald-700 mt-2">✅ Correct order: ${u.correct.join(' ➔ ')}</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- GAME 2: Savanna & Ocean Food Chain Builder -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-emerald-600">🎮 Game 2 • Sun-to-Predator Food Chain Builder</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Build Complete Food Chains Starting from the Sun</h3>
+              </div>
+              <button onclick="resetFoodChains()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Reset Food Chains</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-amber-50/60 border-2 ${c1Done ? 'border-emerald-400' : 'border-amber-200'} rounded-2xl p-5">
+                <h4 class="font-extrabold text-slate-900 text-sm mb-3">1. African Savanna Food Chain</h4>
+                <div class="flex flex-wrap items-center gap-1.5 bg-white p-3 rounded-xl border border-amber-200 mb-3">
+                  ${[0,1,2,3].map(idx => `
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${foodChain1[idx] ? (foodChain1[idx] === chain1Target[idx] ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-400 border border-dashed border-slate-300'}">
+                      ${foodChain1[idx] || 'Step ' + (idx + 1)}
+                    </span>
+                    ${idx < 3 ? '<span class="font-bold text-amber-600">➔</span>' : ''}
+                  `).join('')}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${['🦁 Lion', '☀️ Sun', '🦓 Zebra', '🌿 Grass'].map(item => `
+                    <button onclick="addFoodChainItem(1, '${item}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold">${item}</button>
+                  `).join('')}
+                </div>
+                ${c1Done ? '<p class="text-xs font-extrabold text-emerald-700 mt-2">✅ Awesome! Sun ➔ Grass (Producer) ➔ Zebra ➔ Lion</p>' : ''}
+              </div>
+
+              <div class="bg-sky-50/60 border-2 ${c2Done ? 'border-emerald-400' : 'border-sky-200'} rounded-2xl p-5">
+                <h4 class="font-extrabold text-slate-900 text-sm mb-3">2. Ocean Food Chain</h4>
+                <div class="flex flex-wrap items-center gap-1.5 bg-white p-3 rounded-xl border border-sky-200 mb-3">
+                  ${[0,1,2,3].map(idx => `
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${foodChain2[idx] ? (foodChain2[idx] === chain2Target[idx] ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-400 border border-dashed border-slate-300'}">
+                      ${foodChain2[idx] || 'Step ' + (idx + 1)}
+                    </span>
+                    ${idx < 3 ? '<span class="font-bold text-sky-600">➔</span>' : ''}
+                  `).join('')}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${['🐧 Penguin', '🌱 Algae', '☀️ Sun', '🐟 Small Fish'].map(item => `
+                    <button onclick="addFoodChainItem(2, '${item}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-xs font-bold">${item}</button>
+                  `).join('')}
+                </div>
+                ${c2Done ? '<p class="text-xs font-extrabold text-emerald-700 mt-2">✅ Great job! Sun ➔ Algae (Producer) ➔ Small Fish ➔ Penguin</p>' : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME 3: Producer & Consumer Classifier -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <span class="text-xs font-bold uppercase text-indigo-600">🎮 Game 3 • Role Classifier</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">How Does Each Living Thing Get Its Energy?</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${animalsSort.map(item => {
+                const chosen = consumerSortAnswers[item.name];
+                const ok = chosen === item.role;
+                return `
+                  <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <h4 class="font-extrabold text-slate-900 text-base text-center mb-3">${item.name}</h4>
+                    <div class="space-y-1.5">
+                      ${['Producer', 'Herbivore (Consumer)', 'Carnivore (Predator)', 'Omnivore (Consumer)'].map(r => `
+                        <button onclick="pickConsumerRole('${item.name}', '${r}')" class="w-full py-1.5 px-2 rounded-lg text-xs font-bold border transition ${
+                          chosen === r
+                            ? (r === item.role ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                            : 'bg-white hover:bg-indigo-50 text-slate-700 border-slate-200'
+                        }">${r}</button>
+                      `).join('')}
+                    </div>
+                    ${chosen ? `<p class="text-[11px] font-bold mt-2 text-center ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ ' : '❌ '}${item.hint}</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- GAME 4: Practice & Challenge Lab (Pages 43-46) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-amber-600">🎮 Game 4 • Picture Lab (Rabbit, Plant, Eagle, Rat)</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1 mb-3">Producers, Predators & Prey</h3>
+              <div class="space-y-3">
+                ${practice24Items.map(p => {
+                  const chosen = practice24Answers[p.id];
+                  const ok = chosen === p.correct;
+                  return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                      <p class="text-xs font-extrabold text-slate-800 mb-2">${p.q}</p>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${p.options.map(opt => `
+                          <button onclick="pickPractice24('${p.id}', '${opt.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                            chosen === opt
+                              ? (opt === p.correct ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                              : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-700'
+                          }">${opt}</button>
+                        `).join('')}
+                      </div>
+                      ${chosen ? `<p class="text-[11px] font-bold mt-1.5 ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ Correct!' : '❌ Try again!'}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-emerald-600">🎮 Game 5 • Food Chain & Omnivore Challenge</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1 mb-3">Grass ➔ Deer ➔ Tiger & Adding a Bear</h3>
+              <div class="space-y-3">
+                ${challenge24Items.map(c => {
+                  const chosen = challenge24Answers[c.id];
+                  const ok = chosen === c.correct;
+                  return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                      <p class="text-xs font-extrabold text-slate-800 mb-2">${c.q}</p>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${c.options.map(opt => `
+                          <button onclick="pickChallenge24('${c.id}', '${opt.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                            chosen === opt
+                              ? (opt === c.correct ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                              : 'bg-white hover:bg-emerald-50 border-slate-300 text-slate-700'
+                          }">${opt}</button>
+                        `).join('')}
+                      </div>
+                      ${chosen ? `<p class="text-[11px] font-bold mt-1.5 ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ Spot on!' : '❌ Try again!'}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('2.4', quizzes['2.4'])}
+        </div>
+      `;
+    }
+
+    function addUnscrambleWord(id, word, maxLen) {
+      const arr = unscrambleChains[id];
+      if (arr.length < maxLen && !arr.includes(word)) {
+        arr.push(word);
+      }
+      renderCurrentTab();
+    }
+
+    function clearUnscrambleChain(id) {
+      unscrambleChains[id] = [];
+      renderCurrentTab();
+    }
+
+    function resetUnscrambleChains() {
+      unscrambleChains = { a: [], b: [], c: [], d: [] };
+      renderCurrentTab();
+    }
+
+    function addFoodChainItem(chainNum, item) {
+      const arr = chainNum === 1 ? foodChain1 : foodChain2;
+      const idx = arr.indexOf(null);
+      if (idx !== -1) arr[idx] = item;
+      else arr[3] = item;
+      renderCurrentTab();
+    }
+
+    function resetFoodChains() {
+      foodChain1 = [null, null, null, null];
+      foodChain2 = [null, null, null, null];
+      renderCurrentTab();
+    }
+
+    function pickConsumerRole(name, role) {
+      consumerSortAnswers[name] = role;
+      renderCurrentTab();
+    }
+
+    function pickPractice24(id, opt) {
+      practice24Answers[id] = opt;
+      renderCurrentTab();
+    }
+
+    function pickChallenge24(id, opt) {
+      challenge24Answers[id] = opt;
+      renderCurrentTab();
+    }
+
+    // ==================== REVISION HUB ====================
+    function renderRevisionHub() {
+      const card = vocabulary[flashcardIndex];
+      const availableMeanings = matchingData.map(m => m.meaning).sort();
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-gradient-to-r from-amber-500 to-rose-500 text-white rounded-3xl p-6 md:p-8 shadow-lg">
+            <span class="bg-slate-900/80 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full uppercase">⭐ Complete Exam Prep</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold mt-2">Unit 2: Energy – Exam Revision Hub</h2>
+            <p class="text-sm md:text-base font-medium text-amber-50 mt-1">
+              Review all 20 key vocabulary flashcards, complete the 10-word matching game, and take the 20-question Unit 2 Exam Revision Quiz!
+            </p>
+          </div>
+
+          <!-- 1. Interactive 20 Vocabulary Flashcards -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-amber-600">Active Recall Tool</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Key Vocabulary Flashcards (20 Terms)</h3>
+              </div>
+              <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">Card ${flashcardIndex + 1} of ${vocabulary.length}</span>
+            </div>
+
+            <div onclick="flipCard()" class="cursor-pointer bg-gradient-to-br ${isFlipped ? 'from-emerald-600 to-teal-700' : 'from-amber-500 to-orange-600'} text-white rounded-2xl p-8 text-center min-h-[190px] flex flex-col items-center justify-center shadow-md transition-all select-none">
+              <span class="text-xs uppercase tracking-widest font-bold text-white/85 mb-2">
+                ${isFlipped ? 'Definition (Tap to flip back)' : `Lesson ${card.lesson} • Tap card to flip`}
+              </span>
+              <h4 class="text-2xl md:text-3xl font-extrabold">
+                ${isFlipped ? card.def : card.word}
+              </h4>
+              <p class="text-xs text-white/80 mt-3">${isFlipped ? '' : '(Click to see definition)'}</p>
+            </div>
+
+            <div class="flex justify-center gap-3 mt-4">
+              <button onclick="prevCard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">⬅️ Previous</button>
+              <button onclick="nextCard()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">Next ➡️</button>
+            </div>
+          </div>
+
+          <!-- 2. Interactive 10-Word Matching Activity -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">Revision Game</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Interactive Matching: Words & Meanings (10 Terms)</h3>
+                <p class="text-xs text-slate-500 mt-1">Step 1: Click a <strong>Word</strong> on the left. Step 2: Click its matching <strong>Meaning</strong> on the right!</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full">Vocabulary Match (${matchedPairs.length}/10 Matched)</span>
+                <button onclick="resetMatching()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Reset</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-5 space-y-2">
+                <span class="text-xs font-extrabold text-slate-400 uppercase">Word</span>
+                ${matchingData.map(item => {
+                  const isMatched = matchedPairs.includes(item.word);
+                  const isSelected = selectedMatchWord === item.word;
+                  return `
+                    <button onclick="selectWordToMatch('${item.word}')" ${isMatched ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left font-extrabold text-sm transition flex items-center justify-between ${
+                      isMatched ? 'bg-emerald-100 border-emerald-400 text-emerald-900' :
+                      isSelected ? 'bg-amber-500 border-amber-600 text-slate-950 shadow' :
+                      'bg-slate-50 border-slate-200 hover:bg-amber-50 text-slate-800'
+                    }">
+                      <span>${item.word}</span>
+                      <span>${isMatched ? '✅' : isSelected ? '👈' : ''}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="md:col-span-7 space-y-2">
+                <span class="text-xs font-extrabold text-slate-400 uppercase">Meaning</span>
+                ${availableMeanings.map(meaning => {
+                  const matchedObj = matchingData.find(m => m.meaning === meaning);
+                  const isMatched = matchedObj && matchedPairs.includes(matchedObj.word);
+                  return `
+                    <button onclick="selectMeaningToMatch('${meaning.replace(/'/g, "\\'")}')" ${isMatched ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left text-xs sm:text-sm font-medium transition ${
+                      isMatched ? 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold' :
+                      'bg-white border-slate-200 hover:bg-indigo-50 text-slate-700'
+                    }">
+                      ${meaning}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Golden Rules of Energy Summary -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <span class="text-xs font-bold uppercase text-rose-600">Exam Quick Cheat Sheet</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">Golden Rules of Energy (Avoid Common Exam Mistakes!)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl">
+                <h4 class="font-extrabold text-amber-950 text-sm mb-1">1. Transfer vs. Change</h4>
+                <p class="text-slate-700"><strong>Energy Transfer:</strong> Energy moves from one object to another (e.g., heat moving from hot tea to a spoon).<br><strong>Energy Change:</strong> Energy turns into a new form (e.g., electrical → light + heat).</p>
+              </div>
+              <div class="bg-sky-50 border border-sky-200 p-4 rounded-2xl">
+                <h4 class="font-extrabold text-sky-950 text-sm mb-1">2. Energy Is Never Destroyed</h4>
+                <p class="text-slate-700">We cannot make or destroy energy. When a rolling ball stops, its movement energy has transferred to the ground and air!</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl">
+                <h4 class="font-extrabold text-emerald-950 text-sm mb-1">3. Food Chain Arrows (➔)</h4>
+                <p class="text-slate-700">Arrows show the direction <strong>energy moves</strong> (Sun ➔ Plant ➔ Animal), NOT "who eats whom" backwards!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Comprehensive 20-Question Exam Practice Quiz -->
+          ${renderQuizSection('revision', quizzes['revision'], true)}
+        </div>
+      `;
+    }
+
+    // ==================== REUSABLE QUIZ COMPONENT ====================
+    function renderQuizSection(quizId, questions, isExamMode = false) {
+      const safeQuizId = quizId.replace(/\./g, '_');
+      let correctCount = 0;
+      let wrongCount = 0;
+      questions.forEach((q, idx) => {
+        const record = quizAnswersState[`${quizId}-${idx}`];
+        if (record) {
+          if (record.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      });
+      const answeredCount = correctCount + wrongCount;
+
+      const scoreboardHeader = isExamMode ? `
+        <div class="bg-slate-900 text-white rounded-2xl p-5 mb-6 border border-slate-700 shadow-inner">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex-1">
+              <label for="student-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                ✍️ Enter Student Name (Unit 2 Exam)
+              </label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  id="student-name-input"
+                  type="text"
+                  value="${studentName.replace(/"/g, '&quot;')}"
+                  oninput="updateStudentName(this.value)"
+                  placeholder="Type your full name here..."
+                  class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-amber-400"
+                />
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-emerald-300">Correct</span>
+                    <span id="score-correct-${quizId}" class="text-base font-extrabold text-emerald-400">${correctCount}</span>
+                  </div>
+                  <div class="bg-rose-500/20 border border-rose-500/40 px-3 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-rose-300">Wrong</span>
+                    <span id="score-wrong-${quizId}" class="text-base font-extrabold text-rose-400">${wrongCount}</span>
+                  </div>
+                  <div class="bg-amber-400/20 border border-amber-400/50 px-3.5 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-amber-300">Total Score</span>
+                    <span id="score-total-${quizId}" class="text-base font-extrabold text-amber-300">${correctCount} / ${questions.length}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 self-start lg:self-end">
+              <button
+                onclick="retakeQuiz('${quizId}', ${questions.length})"
+                class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>🔄</span>
+                <span>Retake Exam</span>
+              </button>
+              <button
+                onclick="submitScoreToTeacher('${quizId}', ${questions.length})"
+                id="submit-score-btn-${quizId}"
+                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>📤</span>
+                <span>Submit Score to Teacher</span>
+              </button>
+            </div>
+          </div>
+          <div id="submit-status-${quizId}" class="${submitStatus.message ? 'mt-3 p-3 rounded-xl text-xs font-bold ' + (submitStatus.type === 'error' ? 'bg-rose-500/20 border border-rose-400 text-rose-200' : 'bg-emerald-500/20 border border-emerald-400 text-emerald-200') : 'hidden mt-3 p-3 rounded-xl text-xs font-bold'}">
+            ${submitStatus.message}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div id="quiz-container-${quizId}" class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-amber-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-600">Exam Practice & Self-Check</span>
+              <h3 class="text-xl font-extrabold text-slate-900">
+                ${quizId === 'revision' ? `Unit 2 Comprehensive Exam Practice Quiz (${questions.length} Questions)` : 'End-of-Lesson Exam-Style Quiz'}
+              </h3>
+            </div>
+            <span id="quiz-progress-${quizId}" class="text-xs bg-amber-100 text-amber-900 font-bold px-3 py-1 rounded-full">
+              Answered: ${answeredCount} / ${questions.length}
+            </span>
+          </div>
+
+          ${scoreboardHeader}
+
+          <div class="space-y-6">
+            ${questions.map((item, qIdx) => {
+              const saved = quizAnswersState[`${quizId}-${qIdx}`];
+              return `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                  <p class="font-extrabold text-slate-900 text-sm md:text-base mb-3">${qIdx + 1}. ${item.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${item.options.map((opt, oIdx) => {
+                      let btnClasses = 'bg-white hover:bg-amber-50 border-slate-200 text-slate-800';
+                      let disabledAttr = '';
+                      if (saved) {
+                        disabledAttr = 'disabled';
+                        if (oIdx === item.answer) {
+                          btnClasses = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                        } else if (oIdx === saved.selected && !saved.isCorrect) {
+                          btnClasses = 'bg-rose-100 border-rose-500 text-rose-950 font-bold';
+                        } else {
+                          btnClasses = 'bg-white border-slate-200 text-slate-500 opacity-75';
+                        }
+                      }
+                      return `
+                        <button
+                          onclick="checkAnswer('${quizId}', ${qIdx}, ${oIdx}, ${item.answer}, '${item.exp.replace(/'/g, "\\'")}', ${questions.length})"
+                          id="opt-${safeQuizId}-${qIdx}-${oIdx}"
+                          ${disabledAttr}
+                          class="opt-btn-${safeQuizId}-${qIdx} text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${btnClasses}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div id="feedback-${quizId}-${qIdx}" class="${saved ? 'mt-3 p-3 rounded-xl text-xs font-semibold ' + (saved.isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200') : 'hidden mt-3 p-3 rounded-xl text-xs font-semibold'}">
+                    ${saved ? (saved.isCorrect ? `✅ Correct! ${item.exp}` : `❌ Not quite. ${item.exp}`) : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateStudentName(val) {
+      studentName = val;
+    }
+
+    function checkAnswer(quizId, qIdx, selectedIdx, correctIdx, explanation, totalQuestions) {
+      if (quizAnswersState[`${quizId}-${qIdx}`]) return;
+
+      const safeQuizId = quizId.replace(/\./g, '_');
+      const isCorrect = selectedIdx === correctIdx;
+      quizAnswersState[`${quizId}-${qIdx}`] = { selected: selectedIdx, isCorrect };
+
+      const buttons = document.querySelectorAll(`.opt-btn-${safeQuizId}-${qIdx}`);
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-amber-50', 'bg-white');
+        if (idx === correctIdx) {
+          btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-bold');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950', 'font-bold');
+        } else {
+          btn.classList.add('bg-white', 'opacity-75');
+        }
+      });
+
+      const fb = document.getElementById(`feedback-${quizId}-${qIdx}`);
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200';
+        fb.innerHTML = `✅ Correct! ${explanation}`;
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-900 border border-rose-200';
+        fb.innerHTML = `❌ Not quite. ${explanation}`;
+      }
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < totalQuestions; i++) {
+        const rec = quizAnswersState[`${quizId}-${i}`];
+        if (rec) {
+          if (rec.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      }
+
+      const progressEl = document.getElementById(`quiz-progress-${quizId}`);
+      if (progressEl) progressEl.textContent = `Answered: ${correctCount + wrongCount} / ${totalQuestions}`;
+
+      const correctEl = document.getElementById(`score-correct-${quizId}`);
+      const wrongEl = document.getElementById(`score-wrong-${quizId}`);
+      const totalEl = document.getElementById(`score-total-${quizId}`);
+      if (correctEl) correctEl.textContent = correctCount;
+      if (wrongEl) wrongEl.textContent = wrongCount;
+      if (totalEl) totalEl.textContent = `${correctCount} / ${totalQuestions}`;
+    }
+
+    function retakeQuiz(quizId, totalQuestions) {
+      for (let i = 0; i < totalQuestions; i++) {
+        delete quizAnswersState[`${quizId}-${i}`];
+      }
+      submitStatus = { loading: false, message: '', type: '' };
+      renderCurrentTab();
+      const quizEl = document.getElementById(`quiz-container-${quizId}`);
+      if (quizEl) {
+        quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function submitScoreToTeacher(quizId, totalQuestions) {
+      const statusEl = document.getElementById(`submit-status-${quizId}`);
+      const btnEl = document.getElementById(`submit-score-btn-${quizId}`);
+
+      if (!studentName || !studentName.trim()) {
+        submitStatus = { loading: false, message: '⚠️ Please enter your full name first before submitting your score!', type: 'error' };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+        const nameInput = document.getElementById('student-name-input');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < totalQuestions; i++) {
+        const rec = quizAnswersState[`${quizId}-${i}`];
+        if (rec) {
+          if (rec.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      }
+
+      if (correctCount + wrongCount === 0) {
+        submitStatus = { loading: false, message: '⚠️ Please answer at least one question before submitting!', type: 'error' };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>⏳</span><span>Sending...</span>';
+      }
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName: `${studentName.trim()} (Unit 2)`,
+            correct: correctCount,
+            wrong: wrongCount,
+            totalScore: `${correctCount} / ${totalQuestions}`
+          })
+        });
+
+        submitStatus = {
+          loading: false,
+          message: `✅ Score submitted successfully for ${studentName.trim()} (${correctCount} / ${totalQuestions})!`,
+          type: 'success'
+        };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-200';
+          statusEl.textContent = submitStatus.message;
+        }
+      } catch (err) {
+        submitStatus = {
+          loading: false,
+          message: '❌ Could not send score. Please check your internet connection and try again.',
+          type: 'error'
+        };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = '<span>📤</span><span>Submit Score to Teacher</span>';
+        }
+      }
+    }
+
+    // Flashcards & Matching helpers
+    function flipCard() {
+      isFlipped = !isFlipped;
+      renderCurrentTab();
+    }
+
+    function nextCard() {
+      flashcardIndex = (flashcardIndex + 1) % vocabulary.length;
+      isFlipped = false;
+      renderCurrentTab();
+    }
+
+    function prevCard() {
+      flashcardIndex = (flashcardIndex - 1 + vocabulary.length) % vocabulary.length;
+      isFlipped = false;
+      renderCurrentTab();
+    }
+
+    function selectWordToMatch(word) {
+      selectedMatchWord = word;
+      renderCurrentTab();
+    }
+
+    function selectMeaningToMatch(meaning) {
+      if (!selectedMatchWord) return;
+      const target = matchingData.find(m => m.word === selectedMatchWord);
+      if (target && target.meaning === meaning) {
+        matchedPairs.push(selectedMatchWord);
+        selectedMatchWord = null;
+        renderCurrentTab();
+      } else {
+        selectedMatchWord = null;
+        renderCurrentTab();
+      }
+    }
+
+    function resetMatching() {
+      matchedPairs = [];
+      selectedMatchWord = null;
+      renderCurrentTab();
+    }
+
+    // Initialize App
+    switchTab('2.1');
+  </script>
+</body>
+</html>
